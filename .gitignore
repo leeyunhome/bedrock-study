@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+
+# 공개 저장소에 올리지 않는 것
+# - references/: 책 스캔·전사본(저작물), 계정·결제 정보가 든 개인 기록
+# - bedrock-book/: 책 저자의 예제 저장소(별도 git)
+references/
+bedrock-book/
