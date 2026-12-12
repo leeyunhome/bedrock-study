@@ -32,6 +32,7 @@ REGIONS = ["us-east-1", "us-west-2"]  # 실습에 쓴 리전 (common/config.py�
 # - "미확인":  AWS 가격 표에서 확인하지 못한 값(Anthropic 공개 정가 기억값, Marketplace 청구)
 PRICES = {
     "amazon.nova-micro-v1:0": (0.035, 0.14, "pricing"),
+    "amazon.nova-lite-v1:0": (0.06, 0.24, "pricing"),
     "mistral.voxtral-mini-3b-2507": (0.04, 0.04, "pricing"),
     "mistral.ministral-3-3b-instruct": (0.10, 0.10, "pricing"),
     "mistral.ministral-3-8b-instruct": (0.15, 0.15, "pricing"),

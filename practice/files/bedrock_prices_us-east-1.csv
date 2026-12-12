@@ -1,0 +1,7 @@
+provider,model,model_id,input_usd_per_1M_tokens,output_usd_per_1M_tokens
+Amazon,Nova Micro,amazon.nova-micro-v1:0,0.035,0.14
+Amazon,Nova Lite,amazon.nova-lite-v1:0,0.06,0.24
+Mistral AI,Voxtral Mini 3B,mistral.voxtral-mini-3b-2507,0.04,0.04
+Mistral AI,Ministral 3B,mistral.ministral-3-3b-instruct,0.10,0.10
+Mistral AI,Ministral 8B,mistral.ministral-3-8b-instruct,0.15,0.15
+Mistral AI,Ministral 14B,mistral.ministral-3-14b-instruct,0.20,0.20
