@@ -8,6 +8,9 @@ REGION = "us-west-2"
 # 저비용 기본 대화 모델 (Amazon Nova Micro)
 NOVA_MICRO_MODEL_ID = "us.amazon.nova-micro-v1:0"
 
+# 문서·이미지 멀티모달 저비용 모델 (Amazon Nova Lite)
+NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0"
+
 # 소형 Claude 모델 (Claude Haiku 4.5)
 CLAUDE_HAIKU_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 

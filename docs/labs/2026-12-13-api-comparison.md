@@ -3,9 +3,9 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 ---
 
 - 날짜: 2026-12-12 ~ 12-13 (KST)
-- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 2장 2-2절, 53~59쪽(boto3 `invoke_model`, LangChain, `converse` API)
+- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 2장 2-2절, 53~60쪽(boto3 `invoke_model`, LangChain, `converse` API)
 - 환경: `us-west-2`, Python(`.venv`), `boto3`, `langchain-aws` 1.10.0
-- 모델: Claude Haiku 4.5(`us.anthropic.claude-haiku-4-5-20251001-v1:0`), Amazon Nova Micro(`us.amazon.nova-micro-v1:0`)
+- 모델: Claude Haiku 4.5(`us.anthropic.claude-haiku-4-5-20251001-v1:0`), Amazon Nova Micro(`us.amazon.nova-micro-v1:0`), Amazon Nova Lite(`us.amazon.nova-lite-v1:0`)
 
 ## 책과 지금 코드의 차이
 
@@ -16,6 +16,7 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 | `invoke_model` + `claude-3-haiku` | `invoke_model` + Claude Haiku 4.5 | `practice/s1_2_invoke_model.py` |
 | `BedrockLLM` + `claude-v2:1` | `ChatBedrockConverse` + Nova Micro | `practice/s1_3_langchain.py` |
 | 모델별 API 직접 호출 | `client.converse`로 두 모델 비교 | `practice/s1_compare_models.py` |
+| Converse 이미지 분석(2-4.py) | Converse `document` 블록 CSV 첨부 + Nova Lite | `practice/s1_4_converse_document.py` |
 
 ## 실습 1. invoke_model과 공급자 고유 요청 형식 (53쪽)
 
@@ -60,6 +61,19 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 - LangChain 없이 순수 `boto3`의 `client.converse(...)`만 써도 Bedrock Converse API가 모델별 형식을 통일해 `modelId`만 바꿔 호출할 수 있다.
 - "세 문장으로" 길이 지시 덕분에 두 모델 모두 `end_turn`으로 완결됐고, 같은 한국어 질문에서도 입력 토큰(49 vs 47)과 설명 정확도가 달랐다.
 
+## 실습 4. Converse API 문서 블록으로 CSV 파일 첨부 (59~60쪽)
+
+`practice/s1_4_converse_document.py`에서 모델 `Nova Lite`, `maxTokens: 300`, `temperature: 0.2` 설정으로 `practice/files/bedrock_prices_us-east-1.csv`(`format: csv`, `name: bedrock-prices`, `source.bytes`)를 `document` `ContentBlock`에 담아 `"첨부한 표만 보고 답해 줘. 출력 단가가 가장 싼 모델과 그 단가를 한 문장으로 말해 줘."`라고 질의했다(12-13 17:17 KST).
+
+| 방식 | 토큰 (입력/출력) | 멈춘 이유 | 결과 및 판정 |
+|---|---|---|---|
+| 콘솔 실습 7 (텍스트 붙여 넣기, 해당 질문 턴) | 759 (1턴 기준 261) / 261 | `end_turn` | `Voxtral Mini 3B`, 0.04달러 맞음 |
+| 코드 실습 4 (`document` 블록 `bytes` 첨부) | 290 / 49 | `end_turn` | `"출력 단가가 가장 싼 모델은 Mistral AI의 Voxtral Mini 3B이며, 그 단가는 0.04 USD입니다."` (65자), 형식·내용 모두 맞음 |
+
+배운 점
+- 콘솔 Workbench에 없던 파일 첨부도 Converse API의 `document` `ContentBlock`으로 처리할 수 있고, 입력 토큰은 텍스트 붙여 넣기와 비슷하다(290 vs 261).
+- "한 문장으로" 지시 덕분에 출력이 49토큰으로 크게 줄었다.
+
 ## 한눈에 보는 토큰·종료 사유 비교
 
 ![코드 실습 6회 호출의 입력 vs 출력 토큰 산점도](images/2026-12-13-api-tokens-scatter.png)
@@ -68,4 +82,4 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 
 ## 남은 것
 
-- 59~60쪽: Converse API 문서·이미지 블록(콘솔에 없던 파일 첨부를 코드로 실습).
+- 3장 프롬프트 엔지니어링(63쪽~): 3-1~3-4절 실습.

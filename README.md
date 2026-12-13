@@ -32,4 +32,5 @@ aws sso login
 | 2-2 비교 모드(49쪽) | 완료 |
 | 2-2 파일 올리기(49쪽) | 콘솔에 기능 없음, 붙여 넣기로 대체 완료 |
 | 2-2 코드 실습(53~59쪽) | 완료(invoke_model·LangChain·Converse 비교), [기록](docs/labs/2026-12-13-api-comparison.md) |
-| 2-2 Converse 문서·이미지 블록(59~60쪽) | 남음 |
+| 2-2 Converse 문서 블록(59~60쪽) | 완료(CSV 파일 첨부, Nova Lite), [기록](docs/labs/2026-12-13-api-comparison.md) |
+| 3장 프롬프트 엔지니어링(63~90쪽) | 다음 차례 |
