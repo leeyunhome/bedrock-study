@@ -33,4 +33,5 @@ aws sso login
 | 2-2 파일 올리기(49쪽) | 콘솔에 기능 없음, 붙여 넣기로 대체 완료 |
 | 2-2 코드 실습(53~59쪽) | 완료(invoke_model·LangChain·Converse 비교), [기록](docs/labs/2026-12-13-api-comparison.md) |
 | 2-2 Converse 문서·이미지 블록(58~60쪽) | 완료(CSV 문서 블록·PNG 이미지 분석, Nova Lite), [기록](docs/labs/2026-12-13-api-comparison.md) |
-| 3장 프롬프트 엔지니어링(63~90쪽) | 다음 차례 |
+| 3-3 프롬프트 엔지니어링 with Claude(68~73쪽) | 완료(XML 구조화·시스템 프롬프트 유출 테스트, 코드 실행 남음), [기록](docs/labs/2026-12-13-claude-prompting.md) |
+| 3-4 프롬프트 템플릿 예시(74~90쪽) | 다음 차례 |
