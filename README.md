@@ -31,4 +31,5 @@ aws sso login
 | 2-2 플레이그라운드·토큰·구성(48~51쪽) | 완료, [기록](docs/labs/2026-12-12-console-playground.md) |
 | 2-2 비교 모드(49쪽) | 완료 |
 | 2-2 파일 올리기(49쪽) | 콘솔에 기능 없음, 붙여 넣기로 대체 완료 |
-| 2-2 코드 실습(53~60쪽) | 코드 준비, 직접 실행 남음 |
+| 2-2 코드 실습(53~59쪽) | 완료(invoke_model·LangChain·Converse 비교), [기록](docs/labs/2026-12-13-api-comparison.md) |
+| 2-2 Converse 문서·이미지 블록(59~60쪽) | 남음 |
