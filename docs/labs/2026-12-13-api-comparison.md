@@ -16,7 +16,8 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 | `invoke_model` + `claude-3-haiku` | `invoke_model` + Claude Haiku 4.5 | `practice/s1_2_invoke_model.py` |
 | `BedrockLLM` + `claude-v2:1` | `ChatBedrockConverse` + Nova Micro | `practice/s1_3_langchain.py` |
 | 모델별 API 직접 호출 | `client.converse`로 두 모델 비교 | `practice/s1_compare_models.py` |
-| Converse 이미지 분석(2-4.py) | Converse `document` 블록 CSV 첨부 + Nova Lite | `practice/s1_4_converse_document.py` |
+| 콘솔 파일 첨부 대체(응용) | Converse `document` 블록 CSV 첨부 + Nova Lite | `practice/s1_4_converse_document.py` |
+| Converse 이미지 분석(2-4.py) | Converse `image` 블록 PNG 차트 분석 + Nova Lite | `practice/s1_5_converse_image.py` |
 
 ## 실습 1. invoke_model과 공급자 고유 요청 형식 (53쪽)
 
@@ -73,6 +74,19 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 배운 점
 - 콘솔 Workbench에 없던 파일 첨부도 Converse API의 `document` `ContentBlock`으로 처리할 수 있고, 입력 토큰은 텍스트 붙여 넣기와 비슷하다(290 vs 261).
 - "한 문장으로" 지시 덕분에 출력이 49토큰으로 크게 줄었다.
+
+## 실습 5. Converse API 이미지 블록으로 그래프 PNG 분석 (58~60쪽)
+
+`practice/s1_5_converse_image.py`에서 모델 `Nova Lite`, `maxTokens: 300`, `temperature: 0.2` 설정으로 그래프 이미지 `docs/labs/images/2026-12-12-token-ko-en-slope.png`를 `image` `ContentBlock`에 담아 `"서문 없이 이 그래프 이미지를 분석해 줘. 두 모델의 한국어·영어 수치를 각각 적고, 핵심 차이를 한 문장으로 요약해 줘."`라고 질의했다(12-13 17:32 KST).
+
+| 방식 | 토큰 (입력/출력) | 멈춘 이유 | 결과 및 판정 |
+|---|---|---|---|
+| CSV `document` 블록 (`s1_4_converse_document.py`) | 290 / 49 | `end_turn` | 내용 맞음 (`Voxtral Mini 3B`, 0.04 USD) |
+| PNG `image` 블록 (`s1_5_converse_image.py`) | 2,353 / 196 | `end_turn` | 내용 틀림 (`"Nova Micro 38"`을 모델명으로 착각해 한국어 21점·영어 12점, Voxtral을 한국어 15점·영어 15점으로 밀려 읽음) |
+
+배운 점
+- 같은 수치 데이터라도 이미지로 보내면 픽셀 토큰 때문에 입력이 8배 넘게 늘고 숫자 오독 위험도 크다.
+- 구조화된 표 데이터는 이미지 대신 CSV·텍스트로 보내는 편이 훨씬 싸고 정확하다.
 
 ## 한눈에 보는 토큰·종료 사유 비교
 
