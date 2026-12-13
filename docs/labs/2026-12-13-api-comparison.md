@@ -60,6 +60,12 @@ title: "2-2 코드 실습: invoke_model, LangChain, Converse API 비교"
 - LangChain 없이 순수 `boto3`의 `client.converse(...)`만 써도 Bedrock Converse API가 모델별 형식을 통일해 `modelId`만 바꿔 호출할 수 있다.
 - "세 문장으로" 길이 지시 덕분에 두 모델 모두 `end_turn`으로 완결됐고, 같은 한국어 질문에서도 입력 토큰(49 vs 47)과 설명 정확도가 달랐다.
 
+## 한눈에 보는 토큰·종료 사유 비교
+
+![코드 실습 6회 호출의 입력 vs 출력 토큰 산점도](images/2026-12-13-api-tokens-scatter.png)
+
+시각화 해석 (산점도, 반병현 강의 007): 길이 지시가 없던 LangChain 2회 호출만 출력 300토큰 상한(`max_tokens`)에 걸렸고 나머지 4회는 모두 `end_turn`으로 완결됐다. 따라서 `max_tokens`는 비용 상한으로, 프롬프트 길이 지시는 완결성 제어로 함께 써야 한다(숨기는 것: `(28, 300)` 위치의 LangChain 2회 호출은 좌표가 완전히 같아 점 하나로 겹쳐 보인다).
+
 ## 남은 것
 
 - 59~60쪽: Converse API 문서·이미지 블록(콘솔에 없던 파일 첨부를 코드로 실습).
