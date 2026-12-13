@@ -16,6 +16,7 @@ title: Amazon Bedrock 학습 기록
 | 2026-12-12 | 2-2, 48~51쪽 | [콘솔 Workbench로 온도·시스템 프롬프트·최대 길이·정지 시퀀스·토큰·비교 모드·파일 올리기 실습](labs/2026-12-12-console-playground.md) |
 | 2026-12-13 | 2-2, 53~60쪽 | [boto3 invoke_model·LangChain·Converse API 비교 및 문서·이미지 블록 실습](labs/2026-12-13-api-comparison.md) |
 | 2026-12-13 | 3-3, 68~73쪽 | [XML 태그 구조화 프롬프트와 시스템 프롬프트 유출 테스트](labs/2026-12-13-claude-prompting.md) |
+| 2026-12-13 | 3-4, 74~80쪽 | [요약 프롬프트 템플릿 실습(Nova Micro)](labs/2026-12-13-prompt-templates.md) |
 
 ## 도구
 
