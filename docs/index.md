@@ -17,6 +17,7 @@ title: Amazon Bedrock 학습 기록
 | 2026-12-13 | 2-2, 53~60쪽 | [boto3 invoke_model·LangChain·Converse API 비교 및 문서·이미지 블록 실습](labs/2026-12-13-api-comparison.md) |
 | 2026-12-13 | 3-3, 68~73쪽 | [XML 태그 구조화 프롬프트와 시스템 프롬프트 유출 테스트](labs/2026-12-13-claude-prompting.md) |
 | 2026-12-13 | 3-4, 74~90쪽 | [요약·3단계 번역·코드 생성 프롬프트 템플릿 실습](labs/2026-12-13-prompt-templates.md) |
+| 2026-12-25 | 4-3, 96~104쪽 | [LangChain RAG: RAG 유무·답변 모델·질문 비교](labs/2026-12-25-langchain-rag.md) |
 
 ## 도구
 

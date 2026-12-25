@@ -35,4 +35,4 @@ aws sso login
 | 2-2 Converse 문서·이미지 블록(58~60쪽) | 완료(CSV 문서 블록·PNG 이미지 분석, Nova Lite), [기록](docs/labs/2026-12-13-api-comparison.md) |
 | 3-3 프롬프트 엔지니어링 with Claude(68~73쪽) | 완료(XML 구조화·시스템 프롬프트 유출 콘솔/코드 테스트), [기록](docs/labs/2026-12-13-claude-prompting.md) |
 | 3-4 프롬프트 템플릿 예시(74~90쪽) | 완료(요약·3단계 번역 비교·코드 생성 검증), [기록](docs/labs/2026-12-13-prompt-templates.md) |
-| 4-3 LangChain으로 RAG 구현(96~104쪽) | 다음 차례 |
+| 4-3 LangChain으로 RAG 구현(96~104쪽) | 완료(RAG 유무·답변 모델·질문 비교, 벡터 저장소는 인메모리로 대체), [기록](docs/labs/2026-12-25-langchain-rag.md) |
