@@ -12,21 +12,7 @@ import boto3
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from common.config import CLAUDE_HAIKU_MODEL_ID, NOVA_MICRO_MODEL_ID, REGION
-(base) PS C:\coding\my-github-repository\aws_bedrock> .\.venv\Scripts\python.exe .\practice\s2_4_translation_reflection.py
-모델: us.amazon.nova-micro-v1:0
-[1단계 초기 번역] (138/185토큰)
-<번역 텍스트>
-당신은 앞으로 볼 때 점들을 연결할 수 없습니다; 당신은 뒤로 볼 때만 점들을 연결할 수 있습니다. 그래서 당신은 점들이 어떻게든 당신의 미래에서 연결될 것이라고 믿어야 합니 다. 이 방법은 나를 결코 실망시키지 않았고, 내 인생에서 모든 차이를 만들어 냈습니다.
-</번역 텍스트>
 
-[2단계 전문가 검토] (385/157토큰)
-1. 미래에서 점들을 연결할 수 없습니다; 당신은 과거에서 볼 때만 점들을 연결할 수 있습니다.
-2. 당신은 어떻게든 당신의 미래에서 점들이 연결될 것이라고 믿어야 합니다.
-3. 이 방법은 나를 결코 실망시키지 않았고, 내 삶에 큰 변화를 가져왔습니다.
-
-[3단계 수정 번역] (539/155토큰)
-미래에서는 점들을 연결할 수 없습니다; 당신은 과거에서 볼 때만 점들을 연결할 수 있습니다. 그래서 당신은 어떻게든 당신의 미래에서 점들이 연결될 것이라고 믿어야 합니다. 이 방법은 나를 결코 실망시키지 않았고, 내 삶에 큰 변화를 가져왔습니다.
-(base) PS C:\coding\my-github-repository\aws_bedrock> 
 SOURCE_TEXT = (
     "You can't connect the dots looking forward; you can only connect them looking backwards. "
     "So you have to trust that the dots will somehow connect in your future. "
