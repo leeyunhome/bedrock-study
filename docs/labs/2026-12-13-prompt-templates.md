@@ -1,9 +1,9 @@
 ---
-title: "3-4 프롬프트 템플릿: 요약 템플릿과 3단계 번역 에이전트"
+title: "3-4 프롬프트 템플릿: 요약, 3단계 번역, 코드 생성"
 ---
 
-- 날짜: 2026-12-13, 12-15 (KST)
-- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 3장 3-4절, 74-80쪽(요약·번역 템플릿)
+- 날짜: 2026-12-13, 12-15, 12-17 (KST)
+- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 3장 3-4절, 74-90쪽(요약·번역·코드 생성 템플릿)
 - 환경: `us-west-2` Python(`.venv`) Converse API
 - 모델: Amazon Nova Micro(`us.amazon.nova-micro-v1:0`), Claude Haiku 4.5(`us.anthropic.claude-haiku-4-5-20251001-v1:0`)
 
@@ -35,6 +35,22 @@ title: "3-4 프롬프트 템플릿: 요약 템플릿과 3단계 번역 에이전
 - 1단계 초안은 단가가 싼 모델(`Nova Micro`)로 뽑고 2·3단계 검토·편집만 상위 모델(`Claude Haiku 4.5`)에 맡기는 하이브리드 체이닝이 비용과 품질 균형에 유리하다.
 - 다만 인간 전문 번역가 번역("미래를 내다보면서 점들을 연결할 수는 없습니다...")과 비교하면, 공간 은유를 시간 의미로 풀고 연설문 어조를 살리려면 역할·문체 제약을 프롬프트에 더 구체적으로 주어야 한다.
 
+## 실습 3. XML 구조화 코드 생성 템플릿과 제약 자동 검증 (84-90쪽)
+
+`practice/s2_5_code_generation.py`에서 `<task>`, `<documents>`, `<instructions>`, `<output_format>` 태그로 기존 HTML/CSS에 반응형 상품 카드 2개를 추가하도록 Claude Haiku 4.5에 지시하고, `<htmlcode>`·`<csscode>` 태그 추출과 세 가지 HTML 제약(`styles.css`, `images/`, `alt=`) 준수를 자동 검사했다(`maxTokens=1200`, `temperature=0.2`, 12-17 03:48 KST).
+
+| 항목 | 결과 |
+|---|---|
+| 토큰 (입력 / 출력) | 556 / 920 |
+| 멈춘 이유 | `end_turn` |
+| 태그 파싱 (`htmlcode` / `csscode`) | `True` / `True` (서문 없이 태그만 출력) |
+| 제약 검증 (`styles.css` / `images/` / `alt=`) | `True` / `True` / `True` |
+| 생성 코드 특징 | 시맨틱 `<section>`·`<article>` 구조, `images/product1.jpg`·`images/product2.jpg` 및 한국어 `alt` 설명, 반응형 CSS Grid(`repeat(auto-fit, minmax(280px, 1fr))`) 적용 |
+
+배운 점
+- 출력 포맷을 `<htmlcode>`·`<csscode>` XML 태그로 분리하면 마크다운 설명문 없이 코드만 안전하게 파싱하고 필수 속성(`src`, `alt`, 스타일시트 링크)을 코드로 자동 검증할 수 있다.
+- 터미널 미리보기를 앞 12줄로 잘라 출력하면 아래쪽 `<img>` 줄이 안 보여 누락으로 착각할 수 있으므로, 검증 코드 결과와 S3 전체 호출 로그를 함께 대조하는 습관이 중요하다.
+
 ## 남은 것
 
-- 3-4절 코드 생성 템플릿(84-90쪽).
+- 4-3절 LangChain으로 RAG 구현(96-104쪽).
