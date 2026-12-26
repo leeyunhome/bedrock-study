@@ -36,3 +36,4 @@ aws sso login
 | 3-3 프롬프트 엔지니어링 with Claude(68~73쪽) | 완료(XML 구조화·시스템 프롬프트 유출 콘솔/코드 테스트), [기록](docs/labs/2026-12-13-claude-prompting.md) |
 | 3-4 프롬프트 템플릿 예시(74~90쪽) | 완료(요약·3단계 번역 비교·코드 생성 검증), [기록](docs/labs/2026-12-13-prompt-templates.md) |
 | 4-3 LangChain으로 RAG 구현(96~104쪽) | 완료(RAG 유무·답변 모델·질문 비교, 벡터 저장소는 인메모리로 대체), [기록](docs/labs/2026-12-25-langchain-rag.md) |
+| 4-4 관리형 지식 기반(105~130쪽) | 진행 중(S3 Vectors로 생성·콘솔 테스트·API 호출 완료, 메타데이터 필터링 남음), [기록](docs/labs/2026-12-26-knowledge-bases.md) |
