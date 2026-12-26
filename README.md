@@ -17,14 +17,12 @@
 ## 지식 기반 RAG의 흐름
 
 ```mermaid
-flowchart LR
-    subgraph prep["준비"]
-        D["문서 + 꼬리표<br/>(S3)"] --> C["청크로 나누기"] --> E["임베딩<br/>(Titan V2)"] --> V[("S3 Vectors")]
-    end
-    subgraph ask["질문"]
-        Q["질문"] --> R["검색<br/>(메타데이터 필터)"] --> G["답변 생성<br/>(Nova Micro)"] --> A["답 + 출처"]
-    end
+flowchart TB
+    D["문서 + 꼬리표(S3)"] -->|"청크로 나누고 Titan V2로 임베딩"| V[("S3 Vectors")]
+    Q["질문"] --> R["검색 + 메타데이터 필터"]
     V --> R
+    R --> G["답변 생성(Nova Micro)"]
+    G --> A["답 + 출처"]
     G -.-> L["호출 로그(S3)로 검증"]
 ```
 
