@@ -1,13 +1,13 @@
 ---
-title: "4-4 관리형 지식 기반(Knowledge Bases)으로 RAG 구현: S3 Vectors, 콘솔 테스트, API 호출"
+title: "4-4 관리형 지식 기반(Knowledge Bases)으로 RAG 구현: S3 Vectors, 콘솔 테스트, API 호출, 메타데이터 필터링"
 ---
 
 - 날짜: 2026-12-25 ~ 12-26 (KST)
-- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 4장 4-4절, 105-110쪽·125-126쪽(코드 4-8, 4-9 응용)
+- 책: 『Amazon Bedrock으로 시작하는 실전 생성형 AI 개발』 4장 4-4절, 105-110쪽·123-126쪽(코드 4-8, 4-9 응용)
 - 환경: `us-west-2`, Bedrock 콘솔과 Python(`.venv`, boto3)
 - 답변 모델: Amazon Nova Micro(추론 프로파일, `maxTokens=300`, `temperature=0.2`)
 - 임베딩 모델: Amazon Titan Text Embeddings V2(1,024차원, float32)
-- 문서: [4-3절](2026-12-25-langchain-rag.md)과 같은 Titan 임베딩 사용자 가이드를 텍스트 파일(4,454자)로 저장해 S3에 올림
+- 문서(실험 1~4): [4-3절](2026-12-25-langchain-rag.md)과 같은 Titan 임베딩 사용자 가이드를 텍스트 파일(4,454자)로 저장해 S3에 올림
 
 ## 책과 다른 점
 
@@ -58,18 +58,53 @@ title: "4-4 관리형 지식 기반(Knowledge Bases)으로 RAG 구현: S3 Vector
 - 청크가 4개뿐인데 5개까지 찾게 되어 있어 매번 문서 전체가 들어갔다. 검색 품질은 검증하지 못했다.
 - 4-3절과는 청킹, 찾은 청크 수, 지시문이 모두 달라서 토큰 수나 답의 차이를 어느 하나의 효과로 볼 수 없다.
 
-실행 방법
+## 메타데이터 필터링 (123-124쪽)
+
+문서마다 꼬리표 파일(`문서이름.txt.metadata.json`)을 같은 폴더에 두고, 검색할 때 꼬리표가 맞는 문서에서만 찾게 했다.
+
+| 문서 | 내용 | 청크 수 | `doc_type` |
+|---|---|---|---|
+| `titan-embedding-models.txt` | AWS 공식 문서, 영어 | 4개 | `aws-doc` |
+| `prompt-engineering-note.txt` | [3-3절 실습 기록](2026-12-13-claude-prompting.md), 한국어 | 9개 | `study-note` |
+
+- 이미 동기화한 Titan 문서에 꼬리표 파일만 추가하고 다시 동기화해도 반영됐다(새 문서 1개, 꼬리표가 바뀐 문서 1개, 실패 0개).
+- 책 124쪽의 FAISS 구성이나 열 추가 SQL 같은 작업은 S3 Vectors에서 필요 없었다.
+
+모두 질문 B로 실행했다. 정답 문서는 Titan 문서 1개다. 재현율은 정답 문서 중 찾은 문서의 비율, 정밀도는 찾은 청크 중 정답 문서에서 나온 청크의 비율이다.
+
+| 실험 (시각 KST) | 방법 | 요청한 수 | 필터 | 찾은 청크 (Titan / 실습 기록) | 재현율 | 정밀도 |
+|---|---|---|---|---|---|---|
+| 5 (13:51) | `retrieve` | 3 | 없음 | 3 / 0 | 1.0 | 1.0 |
+| 6 (13:56) | `retrieve` | 5 | 없음 | 4 / 1 | 1.0 | 0.8 |
+| 7 (13:56) | `retrieve` | 5 | `aws-doc` | 4 / 0 | 1.0 | 1.0 |
+| 8 (13:59) | `retrieve_and_generate`, 한국어 지시문 | 5 | `study-note`(일부러 틀리게) | 0 / 5 | 0 | 0 |
+
+- 실험 6과 7에서 Titan 청크 4개의 점수(0.4480~0.4297)와 순서는 같았다. 실습 기록 청크는 가장 높은 것이 0.3799였다.
+- 실험 8의 답은 "검색 결과에 Titan Embedding V2가 지원하는 차원에 대한 정보는 없습니다"였고 근거 청크는 붙지 않았다(1,672 / 86토큰, `end_turn`).
+
+배운 점
+- 필터는 점수를 바꾸지 않고 찾을 대상만 좁힌다. 맞는 청크가 모자라면 요청한 수를 채우지 않고 적게 돌려준다.
+- 필터가 없으면 관련이 없는 청크로라도 요청한 수를 채운다. 실험 6의 5번 청크가 그 예다.
+- 필터를 틀리게 걸면 정답 문서가 통째로 빠진다. 실험 8은 검색 문제이고, 실험 1에서 512와 256이 빠진 것은 생성 문제다. 모델을 바꾸기 전에 어느 쪽인지 먼저 나눠 봐야 한다.
+
+한계
+- 문서 2개, 질문 1개로 시험했다. 질문에 문서 이름(Titan)이 들어 있어 필터 없이도 잘 갈리는 쉬운 조건이었다. 비슷한 문서가 많을 때의 효과는 검증하지 못했다.
+- 실험 8은 한 번만 실행했다.
+
+## 실행 방법
 
 ```powershell
 .venv\Scripts\python practice\s3_3_knowledge_base.py --mode retrieve
 .venv\Scripts\python practice\s3_3_knowledge_base.py --mode rag
 .venv\Scripts\python practice\s3_3_knowledge_base.py --mode rag --korean
+.venv\Scripts\python practice\s3_3_knowledge_base.py --mode retrieve --top-k 5
+.venv\Scripts\python practice\s3_3_knowledge_base.py --mode retrieve --top-k 5 --doc-type aws-doc
+.venv\Scripts\python practice\s3_3_knowledge_base.py --mode rag --korean --top-k 5 --doc-type study-note
 ```
 
-콘솔에서 `bedrock-study-kb-s3vectors`라는 이름의 지식 기반을 먼저 만들고 동기화해야 한다.
+콘솔에서 `bedrock-study-kb-s3vectors`라는 이름의 지식 기반을 먼저 만들고 동기화해야 한다. `--doc-type`을 쓰려면 꼬리표 파일도 문서와 함께 올려야 한다.
 
 ## 남은 것
 
-- 메타데이터 필터링(123-124쪽).
 - Aurora Serverless 구성(111-118쪽)과 Lambda 사용자 정의 청킹(121-123쪽)은 실습하지 않았다.
 - 실습이 끝나면 지식 기반, 벡터 버킷, 문서 버킷, 서비스 역할 삭제.

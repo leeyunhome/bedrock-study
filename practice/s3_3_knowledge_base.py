@@ -9,6 +9,8 @@
 - retrieve: 질문과 가까운 청크만 찾는다. 답은 만들지 않는다.
 - rag: retrieve_and_generate로 검색과 답변 생성을 한 번에 한다.
   --korean 을 주면 기본 지시문 대신 한국어로 답하라는 지시문(promptTemplate)을 쓴다.
+
+--doc-type 을 주면 꼬리표(.metadata.json)의 doc_type이 같은 문서에서만 찾는다(책 123~124쪽).
 """
 
 from pathlib import Path
@@ -44,18 +46,30 @@ def find_kb_id(name: str) -> str:
     sys.exit(f"지식 기반을 찾지 못했습니다: {name} ({REGION})")
 
 
-def run_retrieve(runtime, kb_id: str, question: str, top_k: int) -> None:
+def search_config(top_k: int, doc_type: str | None) -> dict:
+    """찾을 청크 수와 메타데이터 필터를 검색 설정으로 만든다."""
+    vector = {"numberOfResults": top_k}
+    if doc_type:
+        vector["filter"] = {"equals": {"key": "doc_type", "value": doc_type}}
+    return {"vectorSearchConfiguration": vector}
+
+
+def run_retrieve(runtime, kb_id: str, question: str, top_k: int, doc_type: str | None) -> None:
     response = runtime.retrieve(
         knowledgeBaseId=kb_id,
         retrievalQuery={"text": question},
-        retrievalConfiguration={"vectorSearchConfiguration": {"numberOfResults": top_k}},
+        retrievalConfiguration=search_config(top_k, doc_type),
     )
     for i, result in enumerate(response["retrievalResults"], 1):
         text = " ".join(result["content"]["text"].split())
-        print(f"[{i}] 점수 {result['score']:.4f} | {len(text)}자 | {text[:100]}...")
+        source = result["location"]["s3Location"]["uri"].rsplit("/", 1)[-1]
+        tag = result.get("metadata", {}).get("doc_type", "꼬리표 없음")
+        print(f"[{i}] 점수 {result['score']:.4f} | {source} ({tag}) | {len(text)}자 | {text[:60]}...")
 
 
-def run_rag(runtime, kb_id: str, question: str, top_k: int, korean: bool) -> None:
+def run_rag(
+    runtime, kb_id: str, question: str, top_k: int, korean: bool, doc_type: str | None
+) -> None:
     generation = {
         "inferenceConfig": {"textInferenceConfig": {"maxTokens": 300, "temperature": 0.2}}
     }
@@ -69,9 +83,7 @@ def run_rag(runtime, kb_id: str, question: str, top_k: int, korean: bool) -> Non
             "knowledgeBaseConfiguration": {
                 "knowledgeBaseId": kb_id,
                 "modelArn": NOVA_MICRO_MODEL_ID,
-                "retrievalConfiguration": {
-                    "vectorSearchConfiguration": {"numberOfResults": top_k}
-                },
+                "retrievalConfiguration": search_config(top_k, doc_type),
                 "generationConfiguration": generation,
             },
         },
@@ -92,17 +104,18 @@ def main() -> None:
     parser.add_argument("--question", default=QUESTION)
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--korean", action="store_true", help="rag 모드에서 한국어 지시문 사용")
+    parser.add_argument("--doc-type", help="이 doc_type 꼬리표가 붙은 문서에서만 검색")
     args = parser.parse_args()
     if args.korean and args.mode != "rag":
         parser.error("--korean은 --mode rag에서만 쓸 수 있습니다.")
 
     kb_id = find_kb_id(KB_NAME)
     runtime = boto3.client("bedrock-agent-runtime", region_name=REGION)
-    print(f"모드: {args.mode} | 질문: {args.question}\n")
+    print(f"모드: {args.mode} | 필터: {args.doc_type or '없음'} | 질문: {args.question}\n")
     if args.mode == "retrieve":
-        run_retrieve(runtime, kb_id, args.question, args.top_k)
+        run_retrieve(runtime, kb_id, args.question, args.top_k, args.doc_type)
     else:
-        run_rag(runtime, kb_id, args.question, args.top_k, args.korean)
+        run_rag(runtime, kb_id, args.question, args.top_k, args.korean, args.doc_type)
 
 
 if __name__ == "__main__":
