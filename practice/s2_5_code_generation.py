@@ -4,6 +4,7 @@
 HTML/CSS 코드 생성을 지시하고 <htmlcode>/<csscode> 분리와 제약 준수를 검증한다.
 """
 
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
@@ -69,6 +70,50 @@ def extract_tag(text: str, tag: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+class ConstraintParser(HTMLParser):
+    """<head> 안의 스타일시트 링크와 모든 <img> 속성을 모은다."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.in_head = False
+        self.has_css_link = False
+        self.images: list[dict] = []
+
+    def handle_starttag(self, tag, attrs) -> None:
+        attrs = dict(attrs)
+        if tag == "head":
+            self.in_head = True
+        elif tag == "link" and self.in_head:
+            rel = (attrs.get("rel") or "").lower().split()
+            if "stylesheet" in rel and attrs.get("href") == "styles.css":
+                self.has_css_link = True
+        elif tag == "img":
+            self.images.append(attrs)
+
+    def handle_endtag(self, tag) -> None:
+        if tag == "head":
+            self.in_head = False
+
+
+def check_constraints(html: str) -> dict:
+    """지시문 2, 3번을 지켰는지 <img>를 하나씩 검사한다. <img>가 없으면 통과로 보지 않는다."""
+    parser = ConstraintParser()
+    parser.feed(html)
+    images = parser.images
+    return {
+        "css_link": parser.has_css_link,
+        "img_count": len(images),
+        "src_ok": sum((img.get("src") or "").startswith("images/") for img in images),
+        "alt_ok": sum(bool((img.get("alt") or "").strip()) for img in images),
+        "passed": parser.has_css_link
+        and bool(images)
+        and all(
+            (img.get("src") or "").startswith("images/") and (img.get("alt") or "").strip()
+            for img in images
+        ),
+    }
+
+
 def main() -> None:
     client = boto3.client("bedrock-runtime", region_name=REGION)
     prompt = PROMPT_TEMPLATE.format(html_code=BASE_HTML, css_code=BASE_CSS)
@@ -90,12 +135,12 @@ def main() -> None:
     print(f"태그 파싱 - htmlcode: {html is not None}, csscode: {css is not None}")
 
     if html is not None:
-        has_css_link = "styles.css" in html
-        has_images_src = "images/" in html
-        has_alt = "alt=" in html
+        check = check_constraints(html)
+        total = check["img_count"]
         print(
-            f"제약 검증 - styles.css: {has_css_link}, "
-            f"images/: {has_images_src}, alt=: {has_alt}"
+            f"제약 검증 - styles.css 링크: {check['css_link']}, "
+            f"src가 images/로 시작: {check['src_ok']}/{total}, "
+            f"alt 있음: {check['alt_ok']}/{total}, 전체 통과: {check['passed']}"
         )
         print("\n[HTML 미리보기 (앞 12줄)]")
         print("\n".join(html.splitlines()[:12]))

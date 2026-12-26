@@ -1,0 +1,9 @@
+# Python 3.12에서 확인한 버전
+boto3==1.44.9
+langchain-aws==1.10.0
+# 4-3절 LangChain RAG(practice/s3_2_langchain_rag.py)
+langchain-core==1.8.4
+langchain-community==0.4.2
+langchain-text-splitters==1.1.3
+beautifulsoup4==4.15.0
+numpy==2.5.5

@@ -17,7 +17,7 @@
 
 ```
 python -m venv .venv
-.venv\Scripts\pip install boto3 langchain-aws
+.venv\Scripts\python -m pip install -r requirements.txt
 aws sso login
 .venv\Scripts\python practice\s1_hello_bedrock.py
 .venv\Scripts\python tools\bedrock_cost.py
